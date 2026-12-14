@@ -7,7 +7,9 @@ import com.example.newsapp.data.dao.NewsDao
 import com.example.newsapp.data.database.NewsDatabase
 import com.example.newsapp.data.remote.service.NewsApiService
 import com.example.newsapp.data.repository.NewsRepositoryImpl
+import com.example.newsapp.data.repository.SettingsRepositoryImpl
 import com.example.newsapp.domain.repository.NewsRepository
+import com.example.newsapp.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -26,6 +28,12 @@ import kotlin.jvm.java
 @Module
 @InstallIn(SingletonComponent::class)
 interface DataModule {
+
+    @Binds
+    @Singleton
+    fun bindSettingsRepository(
+        impl: SettingsRepositoryImpl
+    ): SettingsRepository
 
     @Binds
     @Singleton

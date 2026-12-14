@@ -1,7 +1,9 @@
 package com.example.newsapp.data.repository
 
 import android.util.Log
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.newsapp.data.background.RefreshDataWorker
@@ -12,6 +14,7 @@ import com.example.newsapp.data.mapper.toDbModel
 import com.example.newsapp.data.mapper.toEntities
 import com.example.newsapp.data.remote.service.NewsApiService
 import com.example.newsapp.domain.entity.Article
+import com.example.newsapp.domain.entity.RefreshConfig
 import com.example.newsapp.domain.repository.NewsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
@@ -28,10 +31,6 @@ class NewsRepositoryImpl @Inject constructor(
     private val workManager: WorkManager
 ) : NewsRepository {
 
-    init {
-        startBackgroundRefresh()
-    }
-
     override fun getAllSubscriptions(): Flow<List<String>> {
         return newsDao.getAllSubscriptions().map { subscriptions ->
             subscriptions.map { it.topic }
@@ -42,16 +41,18 @@ class NewsRepositoryImpl @Inject constructor(
         newsDao.addSubscription(SubscriptionDbModel(topic = topic))
     }
 
-    override suspend fun updateArticlesForTopic(topic: String) {
+    override suspend fun updateArticlesForTopic(topic: String): Boolean {
         val articles = loadArticles(topic = topic)
-        newsDao.addArticles(articles)
+        val ids = newsDao.addArticles(articles)
+        return ids.any {
+            it == -1L
+        }
     }
 
     private suspend fun loadArticles(topic: String): List<ArticleDbModel> {
         return try {
             newsApiService.loadArticles(topic = topic).toDbModel(topic = topic)
-        } catch (e: Exception) {
-            /*If we cancel a coroutine, a cancellation exception is thrown, it should not be
+        } catch (e: Exception) {/*If we cancel a coroutine, a cancellation exception is thrown, it should not be
             * handled inside the try/catch block. Handle it separately*/
             if (e is CancellationException) {
                 throw e
@@ -65,17 +66,22 @@ class NewsRepositoryImpl @Inject constructor(
         newsDao.deleteSubscription(SubscriptionDbModel(topic = topic))
     }
 
-    override suspend fun updateArticlesForAllSubscriptions() {
+    override suspend fun updateArticlesForAllSubscriptions(): List<String> {
         /* Here we load articles for each topic one by one, instead of that using coroutines scope
          * with launch let us load them independent of each other parallaly */
+        val updatedTopics = mutableListOf<String>()
         val subscriptions = newsDao.getAllSubscriptions().first()
         coroutineScope {
             subscriptions.forEach {
                 launch {
-                    updateArticlesForTopic(it.topic)
+                   val updated = updateArticlesForTopic(it.topic)
+                    if (updated){
+                        updatedTopics.add(it.topic)
+                    }
                 }
             }
         }
+        return updatedTopics
     }
 
     override fun getArticlesByTopics(topics: List<String>): Flow<List<Article>> {
@@ -88,10 +94,20 @@ class NewsRepositoryImpl @Inject constructor(
         newsDao.deleteArticlesByTopics(topics = topics)
     }
 
-    private fun startBackgroundRefresh() {
+    override fun startBackgroundRefresh(refreshConfig: RefreshConfig) {
+
+        val constraints = Constraints.Builder().setRequiredNetworkType(
+            if (refreshConfig.updateOverWifiOnly) {
+                NetworkType.UNMETERED
+            } else {
+                NetworkType.CONNECTED
+            }
+        ).setRequiresBatteryNotLow(true).build()
+
         val request = PeriodicWorkRequestBuilder<RefreshDataWorker>(
-            repeatInterval = 15L, repeatIntervalTimeUnit = TimeUnit.MINUTES
-        ).build()
+            repeatInterval = refreshConfig.interval.minutes.toLong(),
+            repeatIntervalTimeUnit = TimeUnit.MINUTES
+        ).setConstraints(constraints).build()
 
         workManager.enqueueUniquePeriodicWork(
             uniqueWorkName = "RefreshData",

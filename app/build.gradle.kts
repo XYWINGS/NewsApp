@@ -11,7 +11,9 @@ plugins {
 android {
     namespace = "com.example.newsapp"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -42,6 +44,8 @@ android {
 }
 
 dependencies {
+//    Data Store
+    implementation(libs.androidx.datastore.preferences)
 //  Work manager
     implementation(libs.androidx.work.runtime.ktx)
 //  Work manager hilt dipendency injection
@@ -68,6 +72,7 @@ dependencies {
 //  Hilt and hilt compiler
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+    ksp(libs.kotlinMetadataJvm)
 //-------------------------------------
 //  Hilt navigations compose for viewmodel injection
     implementation(libs.androidx.hilt.navigation.compose)

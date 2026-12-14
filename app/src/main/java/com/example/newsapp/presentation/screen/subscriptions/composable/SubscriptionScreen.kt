@@ -360,7 +360,6 @@ private fun ArticleCard(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SubscriptionTopBar(
     modifier: Modifier = Modifier,

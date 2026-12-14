@@ -17,4 +17,7 @@
     <string name="share_article">Share article</string>
     <string name="articles">Articles %1$d</string>
     <string name="no_articles_for_selected_subscriptions">No articles for selected subscriptions</string>
+    <string name="news_articles">News Articles</string>
+    <string name="new_articles_title">New Articles</string>
+    <string name="update_topics_subscriptions">Update %1$d topics subscriptions: %2$s</string>
 </resources>

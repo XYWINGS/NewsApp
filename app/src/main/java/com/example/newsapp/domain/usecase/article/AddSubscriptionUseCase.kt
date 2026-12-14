@@ -1,11 +1,10 @@
-package com.example.newsapp.domain.usecase
+package com.example.newsapp.domain.usecase.article
 
 import com.example.newsapp.domain.repository.NewsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.coroutines.coroutineContext
 
 class AddSubscriptionUseCase @Inject constructor(
     private val newsRepository: NewsRepository
