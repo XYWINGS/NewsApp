@@ -20,4 +20,14 @@
     <string name="news_articles">News Articles</string>
     <string name="new_articles_title">New Articles</string>
     <string name="update_topics_subscriptions">Update %1$d topics subscriptions: %2$s</string>
+    <string name="language">Language</string>
+    <string name="select_app_language">Select App Language</string>
+    <string name="back_arrow">Back Arrow</string>
+    <string name="how_often_the_news_should_be_updated">How often the news should be updated</string>
+    <string name="update_interval">Update Interval</string>
+    <string name="update_over_wifi_only">Update over wifi only</string>
+    <string name="data_usage">Data Usage</string>
+    <string name="notifications">Notifications</string>
+    <string name="enable_or_disable_notifications">Enable or disable notifications</string>
+    <string name="loading">Loading...</string>
 </resources>
